@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.11.35219.272
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderManagement.Api", "OrderManagement.Api\OrderManagement.Api.csproj", "{680D6B72-6CD8-463C-9051-8BD7D48C1EDF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderManagement.Api.Tests", "OrderManagement.Api.Tests\OrderManagement.Api.Tests.csproj", "{80E4049E-9111-4B2F-9E22-45D7DAEB5B7C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{680D6B72-6CD8-463C-9051-8BD7D48C1EDF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{680D6B72-6CD8-463C-9051-8BD7D48C1EDF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{680D6B72-6CD8-463C-9051-8BD7D48C1EDF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{680D6B72-6CD8-463C-9051-8BD7D48C1EDF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{80E4049E-9111-4B2F-9E22-45D7DAEB5B7C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{80E4049E-9111-4B2F-9E22-45D7DAEB5B7C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{80E4049E-9111-4B2F-9E22-45D7DAEB5B7C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{80E4049E-9111-4B2F-9E22-45D7DAEB5B7C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C99ED44E-6248-4417-ACBC-C1ED6B7BBC40}
+	EndGlobalSection
+EndGlobal

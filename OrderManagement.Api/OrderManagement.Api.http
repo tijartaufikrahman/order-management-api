@@ -1,0 +1,15 @@
+@OrderManagement.Api_HostAddress = http://localhost:5016
+
+POST {{OrderManagement.Api_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "CUST-001",
+  "shippingAddress": "Jl. Soekarno Hatta No. 10, Bandung",
+  "items": [
+    {
+      "productId": "00000000-0000-0000-0000-000000000001",
+      "quantity": 2
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+IF DB_ID(N'OrderManagementDb') IS NULL
+BEGIN
+    CREATE DATABASE OrderManagementDb;
+END
+GO
+
+USE OrderManagementDb;
+GO
+
+CREATE TABLE dbo.Products (
+    Id UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
+    Name NVARCHAR(200) NOT NULL,
+    StockQuantity INT NOT NULL,
+    Price DECIMAL(18, 2) NOT NULL,
+    CreatedAt DATETIME2 NULL,
+    UpdatedAt DATETIME2 NULL,
+    CONSTRAINT CK_Products_StockQuantity_NonNegative CHECK (StockQuantity >= 0),
+    CONSTRAINT CK_Products_Price_NonNegative CHECK (Price >= 0)
+);
+GO
+
+CREATE TABLE dbo.Orders (
+    Id UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
+    CustomerId NVARCHAR(100) NOT NULL,
+    Status NVARCHAR(20) NOT NULL,
+    ShippingAddress NVARCHAR(500) NOT NULL,
+    TotalAmount DECIMAL(18, 2) NOT NULL,
+    CreatedAt DATETIME2 NULL,
+    UpdatedAt DATETIME2 NULL,
+    CONSTRAINT CK_Orders_TotalAmount_NonNegative CHECK (TotalAmount >= 0)
+);
+GO
+
+CREATE TABLE dbo.OrderItems (
+    Id UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
+    OrderId UNIQUEIDENTIFIER NOT NULL,
+    ProductId UNIQUEIDENTIFIER NOT NULL,
+    UnitPrice DECIMAL(18, 2) NOT NULL,
+    Quantity INT NOT NULL,
+    CreatedAt DATETIME2 NULL,
+    UpdatedAt DATETIME2 NULL,
+    CONSTRAINT FK_OrderItems_Orders FOREIGN KEY (OrderId) REFERENCES dbo.Orders(Id),
+    CONSTRAINT FK_OrderItems_Products FOREIGN KEY (ProductId) REFERENCES dbo.Products(Id),
+    CONSTRAINT CK_OrderItems_Quantity_Positive CHECK (Quantity > 0)
+);
+GO
+
+CREATE TABLE dbo.IdempotencyRecords (
+    Id UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
+    IdempotencyKey NVARCHAR(128) NOT NULL,
+    RequestHash NVARCHAR(64) NOT NULL,
+    OrderId UNIQUEIDENTIFIER NULL,
+    CreatedAt DATETIME2 NULL,
+    UpdatedAt DATETIME2 NULL,
+    CONSTRAINT FK_IdempotencyRecords_Orders FOREIGN KEY (OrderId) REFERENCES dbo.Orders(Id),
+    CONSTRAINT UQ_IdempotencyRecords_IdempotencyKey UNIQUE (IdempotencyKey)
+);
+GO
+
+INSERT INTO dbo.Products (Id, Name, StockQuantity, Price, CreatedAt, UpdatedAt)
+VALUES
+    ('4F066F38-BC69-4F9C-3975-08DF51F610B0', N'Limited GPU', 15, 3000000.00, SYSUTCDATETIME(), SYSUTCDATETIME()),
+    ('8B44D323-0141-411F-A092-0ED30EFFD554', N'Thermal Label Printer', 25, 850000.00, SYSUTCDATETIME(), SYSUTCDATETIME()),
+    ('1684FE92-5A5A-4DD8-8A7F-3C2B61C8ECFB', N'Heavy Duty Shipping Carton', 200, 12500.00, SYSUTCDATETIME(), SYSUTCDATETIME()),
+    ('E5E2B0D9-D159-45B3-939A-42853D11CC81', N'Thermal Receipt Paper 80mm', 150, 22000.00, SYSUTCDATETIME(), SYSUTCDATETIME()),
+    ('DA28C0B1-3D96-4682-B03A-5174A43AD889', N'Wireless Barcode Scanner', 30, 450000.00, SYSUTCDATETIME(), SYSUTCDATETIME());
+GO
