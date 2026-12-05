@@ -64,7 +64,7 @@ Semua response (sukses `200` maupun error `400`, `404`, `409`, `422`, `500`) mem
 ## Strategi Idempotency
 
 Untuk mencegah double order saat user klik submit berkali-kali:
-- Client mengirim header opsional `Idempotency-Key` saat `POST /api/orders`.
+- Client wajib mengirim header `Idempotency-Key` saat `POST /api/orders`.
 - Payload request di-hash pakai SHA-256 (`RequestHash`), lalu disimpan bersama `IdempotencyKey` dan `OrderId` di tabel `IdempotencyRecords` yang punya `UNIQUE` constraint.
 - Kalau key dan payload sama dikirim ulang -> langsung balas `200 OK` tanpa buat order baru dan tanpa potong stok lagi.
 - Kalau key sama tapi payload beda -> balas `409 Conflict`.

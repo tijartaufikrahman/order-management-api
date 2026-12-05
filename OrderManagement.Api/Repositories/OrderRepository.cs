@@ -24,34 +24,34 @@ namespace OrderManagement.Api.Repositories
 
         public async Task<ApiResponse<object>> CreateOrderAsync(CreateOrderRequest request, string? idempotencyKey = null)
         {
-            var key = string.IsNullOrWhiteSpace(idempotencyKey) ? null : idempotencyKey.Trim();
-            string? requestHash = null;
-
-            if (key is not null)
+            if (string.IsNullOrWhiteSpace(idempotencyKey))
             {
-                if (key.Length > 128)
+                throw new BadRequestException("Idempotency-Key wajib diisi.");
+            }
+
+            var key = idempotencyKey.Trim();
+            if (key.Length > 128)
+            {
+                throw new BadRequestException("Idempotency-Key tidak valid.");
+            }
+
+            var requestHash = HashRequest(request);
+
+            var existingRecord = await _context.IdempotencyRecords
+                .FirstOrDefaultAsync(r => r.IdempotencyKey == key);
+
+            if (existingRecord is not null)
+            {
+                if (existingRecord.RequestHash != requestHash)
                 {
-                    throw new BadRequestException("Idempotency-Key tidak valid.");
+                    throw new ConflictException("Idempotency-Key konflik.");
                 }
 
-                requestHash = HashRequest(request);
-
-                var existingRecord = await _context.IdempotencyRecords
-                    .FirstOrDefaultAsync(r => r.IdempotencyKey == key);
-
-                if (existingRecord is not null)
+                return new ApiResponse<object>
                 {
-                    if (existingRecord.RequestHash != requestHash)
-                    {
-                        throw new ConflictException("Idempotency-Key konflik.");
-                    }
-
-                    return new ApiResponse<object>
-                    {
-                        StatusCode = StatusCodes.Status200OK,
-                        Message = "Order berhasil dibuat"
-                    };
-                }
+                    StatusCode = StatusCodes.Status200OK,
+                    Message = "Order berhasil dibuat"
+                };
             }
 
             var now = DateTime.UtcNow;
@@ -104,17 +104,14 @@ namespace OrderManagement.Api.Repositories
 
                 _context.Orders.Add(order);
 
-                if (key is not null)
+                _context.IdempotencyRecords.Add(new IdempotencyRecord
                 {
-                    _context.IdempotencyRecords.Add(new IdempotencyRecord
-                    {
-                        IdempotencyKey = key,
-                        RequestHash = requestHash!,
-                        Order = order,
-                        CreatedAt = now,
-                        UpdatedAt = now
-                    });
-                }
+                    IdempotencyKey = key,
+                    RequestHash = requestHash,
+                    Order = order,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                });
 
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
@@ -124,24 +121,21 @@ namespace OrderManagement.Api.Repositories
                 await transaction.RollbackAsync();
                 _context.ChangeTracker.Clear();
 
-                if (key is not null)
+                var winner = await _context.IdempotencyRecords
+                    .FirstOrDefaultAsync(r => r.IdempotencyKey == key);
+
+                if (winner is not null)
                 {
-                    var winner = await _context.IdempotencyRecords
-                        .FirstOrDefaultAsync(r => r.IdempotencyKey == key);
-
-                    if (winner is not null)
+                    if (winner.RequestHash != requestHash)
                     {
-                        if (winner.RequestHash != requestHash)
-                        {
-                            throw new ConflictException("Idempotency-Key konflik.");
-                        }
-
-                        return new ApiResponse<object>
-                        {
-                            StatusCode = StatusCodes.Status200OK,
-                            Message = "Order berhasil dibuat"
-                        };
+                        throw new ConflictException("Idempotency-Key konflik.");
                     }
+
+                    return new ApiResponse<object>
+                    {
+                        StatusCode = StatusCodes.Status200OK,
+                        Message = "Order berhasil dibuat"
+                    };
                 }
 
                 throw new ConflictException("Stok produk tidak mencukupi atau sedang diproses permintaan lain.");
